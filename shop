@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopAnalytics — Аналитика интернет-магазина</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#090B10;--surface:#0F1219;--surface2:#141720;--surface3:#1A1E2B;
+  --border:#1C2030;--border2:#242A3A;
+  --text:#DDE2EE;--muted:#5C6480;--muted2:#8891AA;
+  --accent:#FF4D2E;--accent2:#FF7A5C;
+  --cyan:#00C8C8;--green:#00D68F;--amber:#F0A500;--red:#FF4060;--purple:#7B5FFC;
+  --sidebar:230px;
+  --font-display:'Syne',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── LANDING ── */
+#page-landing{display:block}
+#page-app{display:none}
+
+/* NAV */
+.top-nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 2rem;
+  background:rgba(9,11,16,.85);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-icon{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent),#FF8555);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.nav-logo-text{font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--text)}
+.nav-logo-text span{color:var(--accent)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--muted2);text-decoration:none;font-size:.9rem;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{
+  background:var(--accent);color:#fff;border:none;
+  padding:.5rem 1.2rem;border-radius:8px;font-size:.85rem;font-weight:500;
+  cursor:pointer;transition:all .2s;font-family:var(--font-body);
+}
+.nav-cta:hover{background:var(--accent2);transform:translateY(-1px)}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:6rem 2rem 4rem;
+  position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% -5%,rgba(255,77,46,.15) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 40% at 85% 75%,rgba(0,200,200,.1) 0%,transparent 60%);
+}
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:55px 55px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,77,46,.12);border:1px solid rgba(255,77,46,.35);
+  color:var(--accent);font-size:.78rem;font-weight:500;letter-spacing:.6px;
+  padding:5px 14px;border-radius:100px;margin-bottom:1.8rem;
+}
+.badge-pulse{
+  width:6px;height:6px;border-radius:50%;background:var(--accent);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+.hero h1{
+  font-family:var(--font-display);font-size:clamp(2.4rem,6vw,5.2rem);
+  font-weight:800;line-height:1.05;letter-spacing:-2px;
+  margin-bottom:1.5rem;max-width:860px;
+}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero-sub{
+  font-size:clamp(.95rem,2vw,1.1rem);color:var(--muted2);
+  max-width:580px;margin-bottom:2.5rem;font-weight:300;line-height:1.7;
+}
+.hero-sub strong{color:var(--cyan);font-weight:500}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:3.5rem}
+.btn-primary{
+  background:var(--accent);color:#fff;border:none;
+  padding:.75rem 2rem;border-radius:10px;font-size:.95rem;font-weight:500;
+  cursor:pointer;transition:all .25s;font-family:var(--font-body);
+  box-shadow:0 8px 30px rgba(255,77,46,.3);
+}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 12px 40px rgba(255,77,46,.4)}
+.btn-secondary{
+  background:transparent;color:var(--muted2);
+  border:1px solid var(--border2);
+  padding:.75rem 2rem;border-radius:10px;font-size:.95rem;font-weight:500;
+  cursor:pointer;transition:all .25s;font-family:var(--font-body);
+}
+.btn-secondary:hover{border-color:var(--muted2);color:var(--text)}
+.stack-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.pill{
+  background:var(--surface2);border:1px solid var(--border2);
+  padding:6px 16px;border-radius:100px;font-size:.78rem;font-weight:500;color:var(--muted2);
+  transition:all .2s;
+}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+
+/* STATS STRIP */
+.stats-strip{
+  display:flex;flex-wrap:wrap;
+  background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.stat-cell{
+  flex:1;min-width:160px;padding:1.6rem 2rem;text-align:center;
+  border-right:1px solid var(--border);
+}
+.stat-cell:last-child{border-right:none}
+.stat-n{font-family:var(--font-display);font-size:2.2rem;font-weight:800;color:var(--text)}
+.stat-n span{color:var(--accent)}
+.stat-l{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+/* MODULES SECTION */
+.section{padding:5rem 2rem;max-width:1200px;margin:0 auto}
+.section-eyebrow{font-size:.72rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:.8rem}
+.section-title{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;letter-spacing:-.5px;margin-bottom:.8rem}
+.section-desc{color:var(--muted2);font-size:.95rem;max-width:560px;margin-bottom:2.5rem;line-height:1.7}
+
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem}
+.mod-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:1.6rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;
+}
+.mod-card::before{
+  content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;
+  background:linear-gradient(135deg,rgba(255,77,46,.06) 0%,transparent 60%);
+}
+.mod-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 16px 50px rgba(0,0,0,.5)}
+.mod-card:hover::before{opacity:1}
+.mod-num{font-family:var(--font-display);font-size:3rem;font-weight:800;color:var(--border2);line-height:1;margin-bottom:.8rem;transition:color .3s}
+.mod-card:hover .mod-num{color:rgba(255,77,46,.25)}
+.mod-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:1rem}
+.mod-title{font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.mod-desc{font-size:.85rem;color:var(--muted2);line-height:1.6;margin-bottom:1.2rem}
+.mod-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1.2rem}
+.tag{font-size:.7rem;font-weight:500;padding:3px 9px;border-radius:100px;border:1px solid var(--border2);color:var(--muted)}
+.mod-cta{font-size:.82rem;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:6px;transition:gap .2s}
+.mod-card:hover .mod-cta{gap:10px}
+
+/* FOOTER */
+.site-footer{
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:2.5rem 2rem;text-align:center;color:var(--muted);font-size:.82rem;
+}
+.site-footer strong{color:var(--accent)}
+
+/* ── APP (DASHBOARD) ── */
+#page-app{flex-direction:row}
+.app-wrap{display:flex;width:100%;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;
+}
+.sb-logo{
+  padding:1.2rem 1rem .8rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:9px;
+}
+.sb-logo-icon{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),#FF8555);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.sb-logo-text{font-family:var(--font-display);font-size:.95rem;font-weight:700}
+.sb-logo-text span{color:var(--accent)}
+.sb-back{
+  margin:.6rem .8rem 0;padding:.5rem .8rem;border-radius:8px;
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted2);font-size:.78rem;cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:all .2s;font-family:var(--font-body);
+}
+.sb-back:hover{border-color:var(--muted2);color:var(--text)}
+.sb-section{padding:.8rem .8rem .3rem;font-size:.65rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:.6rem .9rem;margin:.1rem .5rem;border-radius:9px;
+  cursor:pointer;transition:all .2s;color:var(--muted2);font-size:.85rem;
+  border:1px solid transparent;
+}
+.sb-item:hover{background:var(--surface2);color:var(--text)}
+.sb-item.active{background:rgba(255,77,46,.12);color:var(--accent);border-color:rgba(255,77,46,.25)}
+.sb-item-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.sb-badge{
+  margin-left:auto;background:var(--accent);color:#fff;
+  font-size:.6rem;font-weight:700;padding:1px 7px;border-radius:100px;
+}
+.sb-user{
+  margin-top:auto;padding:1rem;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sb-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--cyan));
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;
+}
+.sb-user-info{flex:1;min-width:0}
+.sb-user-name{font-size:.82rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-role{font-size:.7rem;color:var(--muted)}
+
+/* MAIN CONTENT */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:.9rem 1.5rem;display:flex;align-items:center;gap:1rem;
+  position:sticky;top:0;z-index:50;
+}
+.topbar-title{font-family:var(--font-display);font-size:1.1rem;font-weight:700;flex:1}
+.topbar-title span{color:var(--muted);font-family:var(--font-body);font-weight:300;font-size:.85rem;margin-left:.5rem}
+.topbar-filter{
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text);padding:.4rem .8rem;border-radius:7px;
+  font-size:.8rem;cursor:pointer;font-family:var(--font-body);outline:none;
+}
+.topbar-filter option{background:var(--surface2)}
+.topbar-btn{
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--muted2);padding:.4rem .9rem;border-radius:7px;
+  font-size:.8rem;cursor:pointer;font-family:var(--font-body);transition:all .2s;
+}
+.topbar-btn:hover{border-color:var(--accent);color:var(--accent)}
+.content{padding:1.5rem;flex:1}
+
+/* KPI CARDS */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+.kpi{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:1.2rem 1.1rem;position:relative;overflow:hidden;transition:border-color .2s;
+}
+.kpi:hover{border-color:var(--border2)}
+.kpi::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--kpi-color,var(--accent));
+}
+.kpi-label{font-size:.72rem;color:var(--muted);margin-bottom:.5rem;font-weight:500;letter-spacing:.3px}
+.kpi-value{font-family:var(--font-display);font-size:1.7rem;font-weight:700;line-height:1;margin-bottom:.4rem}
+.kpi-delta{font-size:.72rem;display:flex;align-items:center;gap:4px}
+.delta-up{color:var(--green)}
+.delta-down{color:var(--red)}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1rem}
+.grid-full{margin-bottom:1rem}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* CHART CARDS */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:1.2rem;
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.card-title{font-family:var(--font-display);font-size:.9rem;font-weight:700}
+.card-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.card-action{
+  font-size:.72rem;color:var(--muted2);background:var(--surface2);
+  border:1px solid var(--border2);padding:3px 10px;border-radius:6px;cursor:pointer;
+  transition:all .2s;border:none;font-family:var(--font-body);
+}
+.card-action:hover{color:var(--accent)}
+.chart-wrap{position:relative;height:200px}
+.chart-wrap-tall{position:relative;height:260px}
+
+/* FUNNEL */
+.funnel{display:flex;flex-direction:column;gap:6px;padding:.5rem 0}
+.funnel-step{display:flex;align-items:center;gap:.8rem}
+.funnel-label{font-size:.78rem;color:var(--muted2);width:110px;flex-shrink:0;text-align:right}
+.funnel-bar-wrap{flex:1;background:var(--surface3);border-radius:4px;height:28px;overflow:hidden;position:relative}
+.funnel-bar{height:100%;border-radius:4px;display:flex;align-items:center;padding:0 .6rem;transition:width 1s ease}
+.funnel-bar-val{font-size:.75rem;font-weight:600;color:#fff;margin-left:auto}
+.funnel-pct{font-size:.72rem;color:var(--muted);width:38px;flex-shrink:0}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin-top:.5rem}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead th{
+  padding:.5rem .8rem;text-align:left;color:var(--muted);font-weight:500;
+  border-bottom:1px solid var(--border);white-space:nowrap;font-size:.72rem;letter-spacing:.3px;
+}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;cursor:default}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tbody td{padding:.55rem .8rem;color:var(--muted2)}
+tbody td:first-child{color:var(--text);font-weight:500}
+.badge-tbl{
+  display:inline-block;padding:2px 9px;border-radius:100px;
+  font-size:.68rem;font-weight:600;
+}
+.badge-green{background:rgba(0,214,143,.15);color:var(--green)}
+.badge-red{background:rgba(255,64,96,.15);color:var(--red)}
+.badge-amber{background:rgba(240,165,0,.15);color:var(--amber)}
+.badge-cyan{background:rgba(0,200,200,.15);color:var(--cyan)}
+.badge-purple{background:rgba(123,95,252,.15);color:var(--purple)}
+
+/* PROGRESS BARS */
+.prog-list{display:flex;flex-direction:column;gap:.8rem;padding:.3rem 0}
+.prog-item{}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.prog-name{font-size:.8rem;color:var(--text)}
+.prog-val{font-size:.78rem;font-weight:600;color:var(--muted2)}
+.prog-track{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 1.2s ease}
+
+/* SCATTER / LTV */
+.ltv-segments{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;padding:.3rem 0}
+.seg-card{
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:.9rem;
+}
+.seg-title{font-size:.8rem;font-weight:600;margin-bottom:.3rem}
+.seg-val{font-family:var(--font-display);font-size:1.4rem;font-weight:700;margin-bottom:.2rem}
+.seg-meta{font-size:.7rem;color:var(--muted)}
+
+/* SPARKLINE inline */
+.sparkline{display:inline-flex;align-items:flex-end;gap:2px;height:22px;vertical-align:middle}
+.spark-bar{width:4px;border-radius:1px;background:var(--spark-color,var(--accent))}
+
+/* PAGE TABS */
+.page-tabs{display:flex;gap:.5rem;padding:.5rem 0 1.2rem}
+.page-tab{
+  padding:.4rem 1rem;border-radius:8px;font-size:.8rem;font-weight:500;cursor:pointer;
+  border:1px solid var(--border2);color:var(--muted2);background:transparent;
+  transition:all .2s;font-family:var(--font-body);
+}
+.page-tab.active{background:rgba(255,77,46,.12);border-color:rgba(255,77,46,.3);color:var(--accent)}
+.page-tab:hover:not(.active){border-color:var(--muted);color:var(--text)}
+
+/* MODAL LESSON */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);border-radius:18px;
+  max-width:720px;width:100%;max-height:88vh;overflow-y:auto;
+  transform:translateY(24px);transition:transform .25s;
+  scrollbar-width:thin;scrollbar-color:var(--border2) transparent;
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-head{
+  position:sticky;top:0;background:var(--surface);
+  padding:1.4rem 1.6rem 1rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-between;z-index:2;
+}
+.modal-head-info{}
+.modal-module-num{font-size:.72rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:.3rem}
+.modal-title{font-family:var(--font-display);font-size:1.2rem;font-weight:700}
+.modal-close{
+  width:32px;height:32px;border-radius:50%;background:var(--surface2);
+  border:1px solid var(--border2);color:var(--muted2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:all .2s;flex-shrink:0;
+}
+.modal-close:hover{border-color:var(--accent);color:var(--accent)}
+.modal-body{padding:1.4rem 1.6rem 2rem}
+.modal-body h3{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--accent);margin:1.8rem 0 .7rem}
+.modal-body h3:first-child{margin-top:0}
+.modal-body p{font-size:.88rem;color:var(--muted2);line-height:1.75;margin-bottom:.9rem}
+.modal-body ul{list-style:none;margin-bottom:.9rem}
+.modal-body ul li{font-size:.88rem;color:var(--muted2);padding:.35rem 0 .35rem 1.2rem;position:relative;line-height:1.6}
+.modal-body ul li::before{content:'→';position:absolute;left:0;color:var(--accent)}
+.code-block{
+  background:#080A0F;border:1px solid var(--border2);border-radius:10px;
+  padding:1.1rem;font-family:'Courier New',monospace;font-size:.8rem;
+  color:#A8D8A8;margin:.8rem 0;overflow-x:auto;line-height:1.9;white-space:pre;
+}
+.code-block .kw{color:#C792EA}.code-block .str{color:#C3E88D}
+.code-block .cm{color:#3E4A5A}.code-block .fn{color:#82AAFF}
+.code-block .num{color:#F78C6C}
+.step-box{
+  background:rgba(255,77,46,.05);border:1px solid rgba(255,77,46,.18);
+  border-radius:10px;padding:1rem;margin:.7rem 0;display:flex;gap:.9rem;align-items:flex-start;
+}
+.step-n{
+  width:24px;height:24px;border-radius:50%;background:var(--accent);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:700;flex-shrink:0;margin-top:1px;
+}
+.step-t{font-size:.85rem;color:var(--muted2);line-height:1.6}
+.step-t strong{color:var(--text)}
+.info-box{
+  background:rgba(0,200,200,.06);border:1px solid rgba(0,200,200,.2);
+  border-radius:10px;padding:1rem;margin:.8rem 0;font-size:.85rem;color:var(--muted2);
+}
+.info-box strong{color:var(--cyan)}
+.vis-preview{
+  background:#060810;border:1px solid var(--border);border-radius:10px;
+  padding:1.2rem;margin:.8rem 0;
+}
+.vis-mini-bars{display:flex;align-items:flex-end;gap:6px;height:70px;margin-bottom:.5rem}
+.vis-bar{border-radius:3px 3px 0 0;flex:1;min-width:16px}
+.vis-labels{display:flex;gap:6px}
+.vis-label{flex:1;font-size:.62rem;color:var(--muted);text-align:center}
+.modal-footer{
+  padding:1rem 1.6rem 1.4rem;border-top:1px solid var(--border);
+  display:flex;gap:.8rem;justify-content:flex-end;
+}
+.btn-modal{
+  padding:.55rem 1.3rem;border-radius:8px;font-size:.82rem;font-weight:500;
+  cursor:pointer;font-family:var(--font-body);transition:all .2s;
+}
+.btn-modal-sec{background:var(--surface2);border:1px solid var(--border2);color:var(--muted2)}
+.btn-modal-sec:hover{border-color:var(--muted2);color:var(--text)}
+.btn-modal-pri{background:var(--accent);border:none;color:#fff;box-shadow:0 4px 16px rgba(255,77,46,.3)}
+.btn-modal-pri:hover{background:var(--accent2);transform:translateY(-1px)}
+
+/* notify */
+.notify{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;
+  background:var(--surface2);border:1px solid var(--green);color:var(--green);
+  padding:.7rem 1.2rem;border-radius:10px;font-size:.82rem;font-weight:500;
+  transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;
+}
+.notify.show{transform:translateY(0);opacity:1}
+
+/* Date range badge */
+.date-range{
+  display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted);
+  background:var(--surface2);border:1px solid var(--border);
+  padding:4px 12px;border-radius:7px;
+}
+.date-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- ████████ LANDING PAGE ████████ -->
+<div id="page-landing">
+
+  <nav class="top-nav">
+    <a class="nav-logo" href="#">
+      <div class="nav-logo-icon">⚡</div>
+      <div class="nav-logo-text">Shop<span>Analytics</span></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#modules-section">Модули</a></li>
+      <li><a href="#about-section">О курсе</a></li>
+    </ul>
+    <button class="nav-cta" onclick="goToDashboard()">Открыть Dashboard →</button>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-badge"><span class="badge-pulse"></span> Практический курс · Python + SQL + Plotly/Dash</div>
+    <h1>Аналитика продаж<br><em>интернет-магазина</em><br>электроники</h1>
+    <p class="hero-sub">
+      Пошаговое руководство: анализ <strong>брошенных корзин</strong>, расчёт <strong>LTV клиентов</strong>
+      и визуализация <strong>популярных категорий</strong>. От сырых данных — до живого дашборда.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="goToDashboard()">Открыть Dashboard ⚡</button>
+      <button class="btn-secondary" onclick="document.getElementById('modules-section').scrollIntoView({behavior:'smooth'})">Смотреть модули</button>
+    </div>
+    <div class="stack-pills">
+      <span class="pill">🐍 Python 3.11</span>
+      <span class="pill">🗃️ PostgreSQL</span>
+      <span class="pill">🐼 Pandas</span>
+      <span class="pill">📊 Plotly / Dash</span>
+      <span class="pill">🤖 Scikit-learn</span>
+      <span class="pill">☁️ Vercel Deploy</span>
+    </div>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat-cell"><div class="stat-n">6<span>+</span></div><div class="stat-l">Модулей курса</div></div>
+    <div class="stat-cell"><div class="stat-n">50<span>k</span></div><div class="stat-l">Записей в датасете</div></div>
+    <div class="stat-cell"><div class="stat-n">12<span>+</span></div><div class="stat-l">Готовых SQL-запросов</div></div>
+    <div class="stat-cell"><div class="stat-n">3</div><div class="stat-l">Предметные области</div></div>
+    <div class="stat-cell"><div class="stat-n">1</div><div class="stat-l">Живой дашборд</div></div>
+  </div>
+
+  <section class="section" id="modules-section">
+    <div class="section-eyebrow">// Содержание</div>
+    <h2 class="section-title">Что вы построите</h2>
+    <p class="section-desc">Каждый модуль — реальная задача аналитика. Нажми на карточку — получи полный урок с кодом.</p>
+    <div class="modules-grid">
+
+      <div class="mod-card" onclick="openLesson(1)">
+        <div class="mod-num">01</div>
+        <div class="mod-icon" style="background:rgba(255,77,46,.15)">🗂️</div>
+        <div class="mod-title">Настройка окружения и данные</div>
+        <div class="mod-desc">Создаём рабочую среду: Python venv, подключение к PostgreSQL, загрузка и первичный осмотр датасета интернет-магазина.</div>
+        <div class="mod-tags"><span class="tag">venv</span><span class="tag">psycopg2</span><span class="tag">pandas.read_csv</span><span class="tag">Jupyter</span></div>
+        <div class="mod-cta">Изучить урок →</div>
+      </div>
+
+      <div class="mod-card" onclick="openLesson(2)">
+        <div class="mod-num">02</div>
+        <div class="mod-icon" style="background:rgba(0,200,200,.15)">🛒</div>
+        <div class="mod-title">Анализ брошенных корзин</div>
+        <div class="mod-desc">SQL-воронка от просмотра до покупки. Считаем Abandonment Rate, сегментируем пользователей, строим funnel-chart.</div>
+        <div class="mod-tags"><span class="tag">SQL Window</span><span class="tag">Funnel</span><span class="tag">Cohort</span><span class="tag">Plotly</span></div>
+        <div class="mod-cta">Изучить урок →</div>
+      </div>
+
+      <div class="mod-card" onclick="openLesson(3)">
+        <div class="mod-num">03</div>
+        <div class="mod-icon" style="background:rgba(0,214,143,.15)">💎</div>
+        <div class="mod-title">LTV клиентов</div>
+        <div class="mod-desc">Считаем Lifetime Value через когортный анализ. RFM-сегментация, кластеризация K-Means, предсказание оттока.</div>
+        <div class="mod-tags"><span class="tag">RFM</span><span class="tag">K-Means</span><span class="tag">Cohort LTV</span><span class="tag">sklearn</span></div>
+        <div class="mod-cta">Изучить урок →</div>
+      </div>
+
+      <div class="mod-card" onclick="openLesson(4)">
+        <div class="mod-num">04</div>
+        <div class="mod-icon" style="background:rgba(240,165,0,.15)">📦</div>
+        <div class="mod-title">Популярные категории товаров</div>
+        <div class="mod-desc">ABC-анализ ассортимента, сезонность продаж, рекомендательный движок на основе co-purchase матрицы.</div>
+        <div class="mod-tags"><span class="tag">ABC-анализ</span><span class="tag">Seasonality</span><span class="tag">Market Basket</span></div>
+        <div class="mod-cta">Изучить урок →</div>
+      </div>
+
+      <div class="mod-card" onclick="openLesson(5)">
+        <div class="mod-num">05</div>
+        <div class="mod-icon" style="background:rgba(123,95,252,.15)">📈</div>
+        <div class="mod-title">Dash-дашборд: сборка</div>
+        <div class="mod-desc">Собираем интерактивный дашборд на Plotly Dash. Фильтры по периоду, категории, сегменту. Все три блока аналитики на одном экране.</div>
+        <div class="mod-tags"><span class="tag">Dash</span><span class="tag">Callbacks</span><span class="tag">dcc.Graph</span><span class="tag">Bootstrap</span></div>
+        <div class="mod-cta">Изучить урок →</div>
+      </div>
+
+      <div class="mod-card" onclick="openLesson(6)">
+        <div class="mod-num">06</div>
+        <div class="mod-icon" style="background:rgba(255,77,46,.1)">🚀</div>
+        <div class="mod-title">Деплой проекта</div>
+        <div class="mod-desc">Публикуем дашборд в интернет: настройка Gunicorn, Procfile для Heroku/Render, переменные окружения, HTTPS.</div>
+        <div class="mod-tags"><span class="tag">Gunicorn</span><span class="tag">Render.com</span><span class="tag">ENV vars</span><span class="tag">CI/CD</span></div>
+        <div class="mod-cta">Изучить урок →</div>
+      </div>
+
+    </div>
+  </section>
+
+  <div id="about-section" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="section" style="padding:3.5rem 2rem">
+      <div class="section-eyebrow">// О курсе</div>
+      <h2 class="section-title">Для кого этот курс?</h2>
+      <p class="section-desc" style="max-width:100%;margin-bottom:0">
+        Для Junior и Middle аналитиков, которые хотят на реальном проекте освоить полный стек e-commerce аналитики:
+        от базы данных — до интерактивного дашборда с ML-элементами. Все задачи взяты из реальной практики интернет-магазинов.
+      </p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>ShopAnalytics · Практический курс по аналитике e-commerce · <strong>Python + SQL + Dash</strong></p>
+  </footer>
+
+</div><!-- /landing -->
+
+<!-- ████████ APP / DASHBOARD ████████ -->
+<div id="page-app">
+<div class="app-wrap">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">⚡</div>
+      <div class="sb-logo-text">Shop<span>Analytics</span></div>
+    </div>
+    <button class="sb-back" onclick="goToLanding()">← На главную</button>
+
+    <div class="sb-section">Аналитика</div>
+    <div class="sb-item active" onclick="setPage('overview',this)"><span class="sb-item-icon">🏠</span>Обзор</div>
+    <div class="sb-item" onclick="setPage('cart',this)"><span class="sb-item-icon">🛒</span>Брошенные корзины<span class="sb-badge">!</span></div>
+    <div class="sb-item" onclick="setPage('ltv',this)"><span class="sb-item-icon">💎</span>LTV клиентов</div>
+    <div class="sb-item" onclick="setPage('cats',this)"><span class="sb-item-icon">📦</span>Категории товаров</div>
+
+    <div class="sb-section">Данные</div>
+    <div class="sb-item" onclick="setPage('orders',this)"><span class="sb-item-icon">📋</span>Заказы</div>
+    <div class="sb-item" onclick="setPage('clients',this)"><span class="sb-item-icon">👥</span>Клиенты</div>
+
+    <div class="sb-section">Настройки</div>
+    <div class="sb-item" onclick="showNotify('Настройки в разработке')"><span class="sb-item-icon">⚙️</span>Настройки</div>
+
+    <div class="sb-user">
+      <div class="sb-avatar">АА</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name">Аналитик</div>
+        <div class="sb-user-role">Admin · ShopAnalytics</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Обзор <span>— общая статистика</span></div>
+      <div class="date-range"><span class="date-dot"></span>Янв–Дек 2024</div>
+      <select class="topbar-filter" id="period-filter" onchange="updatePeriod(this.value)">
+        <option value="year">Весь 2024</option>
+        <option value="q4">Q4 2024</option>
+        <option value="q3">Q3 2024</option>
+        <option value="q2">Q2 2024</option>
+      </select>
+      <button class="topbar-btn" onclick="showNotify('Отчёт выгружен в Excel')">⬇ Экспорт</button>
+    </div>
+
+    <div class="content">
+
+      <!-- ── PAGE: OVERVIEW ── -->
+      <div id="pg-overview">
+        <div class="kpi-row">
+          <div class="kpi" style="--kpi-color:var(--accent)">
+            <div class="kpi-label">ВЫРУЧКА</div>
+            <div class="kpi-value" id="kpi-rev">₸184.2М</div>
+            <div class="kpi-delta delta-up">▲ 18.4% к прошлому году</div>
+          </div>
+          <div class="kpi" style="--kpi-color:var(--cyan)">
+            <div class="kpi-label">ЗАКАЗОВ</div>
+            <div class="kpi-value" id="kpi-ord">24 830</div>
+            <div class="kpi-delta delta-up">▲ 12.1%</div>
+          </div>
+          <div class="kpi" style="--kpi-color:var(--green)">
+            <div class="kpi-label">КЛИЕНТОВ</div>
+            <div class="kpi-value" id="kpi-cli">9 412</div>
+            <div class="kpi-delta delta-up">▲ 9.7%</div>
+          </div>
+          <div class="kpi" style="--kpi-color:var(--amber)">
+            <div class="kpi-label">СРЕДНИЙ ЧЕК</div>
+            <div class="kpi-value" id="kpi-avg">₸7 410</div>
+            <div class="kpi-delta delta-up">▲ 5.6%</div>
+          </div>
+          <div class="kpi" style="--kpi-color:var(--red)">
+            <div class="kpi-label">БРОШЕННЫЕ КОРЗИНЫ</div>
+            <div class="kpi-value" id="kpi-ab">68.3%</div>
+            <div class="kpi-delta delta-down">▼ цель: &lt;60%</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">Выручка по месяцам</div><div class="card-sub">₸ тысяч · 2024</div></div>
+            </div>
+            <div class="chart-wrap"><canvas id="ch-revenue"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Заказы vs Возвраты</div><div class="card-sub">Количество · 2024</div></div></div>
+            <div class="chart-wrap"><canvas id="ch-orders"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Продажи по категориям</div><div class="card-sub">Доля выручки · %</div></div></div>
+            <div class="prog-list">
+              <div class="prog-item"><div class="prog-top"><span class="prog-name">📱 Смартфоны</span><span class="prog-val">34%</span></div><div class="prog-track"><div class="prog-fill" style="width:34%;background:var(--accent)"></div></div></div>
+              <div class="prog-item"><div class="prog-top"><span class="prog-name">💻 Ноутбуки</span><span class="prog-val">28%</span></div><div class="prog-track"><div class="prog-fill" style="width:28%;background:var(--cyan)"></div></div></div>
+              <div class="prog-item"><div class="prog-top"><span class="prog-name">🎧 Аксессуары</span><span class="prog-val">17%</span></div><div class="prog-track"><div class="prog-fill" style="width:17%;background:var(--green)"></div></div></div>
+              <div class="prog-item"><div class="prog-top"><span class="prog-name">📺 ТВ и аудио</span><span class="prog-val">13%</span></div><div class="prog-track"><div class="prog-fill" style="width:13%;background:var(--amber)"></div></div></div>
+              <div class="prog-item"><div class="prog-top"><span class="prog-name">🖥️ Мониторы</span><span class="prog-val">8%</span></div><div class="prog-track"><div class="prog-fill" style="width:8%;background:var(--purple)"></div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Воронка продаж</div><div class="card-sub">За 2024 год</div></div></div>
+            <div class="funnel">
+              <div class="funnel-step">
+                <div class="funnel-label">Визиты</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:100%;background:var(--cyan)"><span class="funnel-bar-val">248 300</span></div></div>
+                <div class="funnel-pct">100%</div>
+              </div>
+              <div class="funnel-step">
+                <div class="funnel-label">Просмотр товара</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:72%;background:var(--accent)"><span class="funnel-bar-val">178 700</span></div></div>
+                <div class="funnel-pct">72%</div>
+              </div>
+              <div class="funnel-step">
+                <div class="funnel-label">В корзину</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:38%;background:var(--amber)"><span class="funnel-bar-val">94 300</span></div></div>
+                <div class="funnel-pct">38%</div>
+              </div>
+              <div class="funnel-step">
+                <div class="funnel-label">Оформление</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:18%;background:var(--purple)"><span class="funnel-bar-val">44 700</span></div></div>
+                <div class="funnel-pct">18%</div>
+              </div>
+              <div class="funnel-step">
+                <div class="funnel-label">Оплата</div>
+                <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:12%;background:var(--green)"><span class="funnel-bar-val">29 800</span></div></div>
+                <div class="funnel-pct">12%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PAGE: CART ── -->
+      <div id="pg-cart" style="display:none">
+        <div class="kpi-row">
+          <div class="kpi" style="--kpi-color:var(--red)"><div class="kpi-label">ABANDONMENT RATE</div><div class="kpi-value">68.3%</div><div class="kpi-delta delta-down">▼ цель: &lt;60%</div></div>
+          <div class="kpi" style="--kpi-color:var(--amber)"><div class="kpi-label">БРОШЕНО КОРЗИН</div><div class="kpi-value">64 500</div><div class="kpi-delta delta-down">▼ −3.1% vs Q3</div></div>
+          <div class="kpi" style="--kpi-color:var(--cyan)"><div class="kpi-label">ПОТЕРЯНО ВЫРУЧКИ</div><div class="kpi-value">₸47.8М</div><div class="kpi-delta delta-down">▼ критично</div></div>
+          <div class="kpi" style="--kpi-color:var(--green)"><div class="kpi-label">ВОЗВРАТ ПИСЕМ</div><div class="kpi-value">14.2%</div><div class="kpi-delta delta-up">▲ email recovery</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Abandonment по категориям</div><div class="card-sub">% брошенных корзин</div></div></div>
+            <div class="chart-wrap"><canvas id="ch-abandon"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Причины отказа от покупки</div><div class="card-sub">По опросу 2 400 пользователей</div></div></div>
+            <div class="chart-wrap"><canvas id="ch-reasons"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card grid-full">
+          <div class="card-head"><div><div class="card-title">Динамика abandonment rate</div><div class="card-sub">По неделям 2024</div></div></div>
+          <div class="chart-wrap-tall"><canvas id="ch-abandon-trend"></canvas></div>
+        </div>
+
+        <div class="card grid-full">
+          <div class="card-head"><div><div class="card-title">Топ-10 товаров чаще всего бросают в корзине</div></div></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Товар</th><th>Категория</th><th>Цена (₸)</th><th>Добавлений</th><th>Куплено</th><th>Abandon Rate</th><th>Статус</th></tr></thead>
+              <tbody id="tb-abandon"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PAGE: LTV ── -->
+      <div id="pg-ltv" style="display:none">
+        <div class="kpi-row">
+          <div class="kpi" style="--kpi-color:var(--green)"><div class="kpi-label">СРЕДНИЙ LTV</div><div class="kpi-value">₸42 800</div><div class="kpi-delta delta-up">▲ 22% г/г</div></div>
+          <div class="kpi" style="--kpi-color:var(--cyan)"><div class="kpi-label">LTV / CAC RATIO</div><div class="kpi-value">4.7x</div><div class="kpi-delta delta-up">▲ норма &gt;3x ✓</div></div>
+          <div class="kpi" style="--kpi-color:var(--amber)"><div class="kpi-label">RETENTION 90д</div><div class="kpi-value">38.4%</div><div class="kpi-delta delta-up">▲ 4.2%</div></div>
+          <div class="kpi" style="--kpi-color:var(--purple)"><div class="kpi-label">VIP КЛИЕНТОВ</div><div class="kpi-value">847</div><div class="kpi-delta delta-up">▲ 9% к прошлому кварталу</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">RFM-сегментация</div><div class="card-sub">9 412 клиентов</div></div></div>
+            <div class="chart-wrap"><canvas id="ch-rfm"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">LTV по когортам (мес. первой покупки)</div><div class="card-sub">Накопленный доход на клиента, ₸</div></div></div>
+            <div class="chart-wrap"><canvas id="ch-cohort"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card grid-full">
+          <div class="card-head"><div><div class="card-title">LTV-сегменты клиентов</div><div class="card-sub">Характеристики групп</div></div></div>
+          <div class="ltv-segments">
+            <div class="seg-card"><div class="seg-title" style="color:var(--accent)">🔥 Champions</div><div class="seg-val">847</div><div class="seg-meta">LTV &gt; ₸120k · покупают часто · активны &lt;30д</div></div>
+            <div class="seg-card"><div class="seg-title" style="color:var(--cyan)">💙 Loyal</div><div class="seg-val">2 140</div><div class="seg-meta">LTV ₸60–120k · регулярные покупки</div></div>
+            <div class="seg-card"><div class="seg-title" style="color:var(--amber)">⚠️ At Risk</div><div class="seg-val">1 920</div><div class="seg-meta">LTV ₸20–60k · последняя покупка &gt;90д</div></div>
+            <div class="seg-card"><div class="seg-title" style="color:var(--muted2)">😴 Hibernating</div><div class="seg-val">4 505</div><div class="seg-meta">LTV &lt; ₸20k · не покупали &gt;180д</div></div>
+          </div>
+        </div>
+
+        <div class="card grid-full">
+          <div class="card-head"><div><div class="card-title">Топ клиенты по LTV</div></div></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>#</th><th>ID клиента</th><th>Сегмент</th><th>LTV (₸)</th><th>Заказов</th><th>Последняя покупка</th><th>Avg чек</th></tr></thead>
+              <tbody id="tb-ltv"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PAGE: CATEGORIES ── -->
+      <div id="pg-cats" style="display:none">
+        <div class="kpi-row">
+          <div class="kpi" style="--kpi-color:var(--accent)"><div class="kpi-label">КАТЕГОРИЙ</div><div class="kpi-value">28</div><div class="kpi-delta delta-up">▲ 3 новых в 2024</div></div>
+          <div class="kpi" style="--kpi-color:var(--cyan)"><div class="kpi-label">ТОПОВАЯ КАТЕГОРИЯ</div><div class="kpi-value">Смартфоны</div><div class="kpi-delta">34% выручки</div></div>
+          <div class="kpi" style="--kpi-color:var(--green)"><div class="kpi-label">РОСТ ЛИДЕРА</div><div class="kpi-value">+31%</div><div class="kpi-delta delta-up">▲ г/г смартфоны</div></div>
+          <div class="kpi" style="--kpi-color:var(--red)"><div class="kpi-label">ПАДЕНИЕ</div><div class="kpi-value">Планшеты</div><div class="kpi-delta delta-down">▼ −18% г/г</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Выручка по категориям</div><div class="card-sub">₸ млн · 2024</div></div></div>
+            <div class="chart-wrap"><canvas id="ch-cats-bar"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Сезонность продаж</div><div class="card-sub">Топ-3 категории по месяцам</div></div></div>
+            <div class="chart-wrap"><canvas id="ch-seasonal"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card grid-full">
+          <div class="card-head"><div><div class="card-title">ABC-анализ категорий</div><div class="card-sub">A — 80% выручки, B — 15%, C — 5%</div></div></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Категория</th><th>Выручка (₸)</th><th>Доля %</th><th>Накопл. %</th><th>Группа ABC</th><th>Заказов</th><th>Тренд</th></tr></thead>
+              <tbody id="tb-abc"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PAGE: ORDERS ── -->
+      <div id="pg-orders" style="display:none">
+        <div class="kpi-row">
+          <div class="kpi" style="--kpi-color:var(--accent)"><div class="kpi-label">ВСЕГО ЗАКАЗОВ</div><div class="kpi-value">24 830</div><div class="kpi-delta delta-up">▲ 12.1% г/г</div></div>
+          <div class="kpi" style="--kpi-color:var(--green)"><div class="kpi-label">ВЫПОЛНЕНО</div><div class="kpi-value">21 940</div><div class="kpi-delta">88.4%</div></div>
+          <div class="kpi" style="--kpi-color:var(--red)"><div class="kpi-label">ВОЗВРАТЫ</div><div class="kpi-value">1 247</div><div class="kpi-delta delta-down">5.0%</div></div>
+          <div class="kpi" style="--kpi-color:var(--amber)"><div class="kpi-label">В ОБРАБОТКЕ</div><div class="kpi-value">312</div><div class="kpi-delta">сейчас</div></div>
+        </div>
+        <div class="card grid-full">
+          <div class="card-head"><div><div class="card-title">Последние заказы</div></div></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>№ заказа</th><th>Клиент</th><th>Категория</th><th>Сумма (₸)</th><th>Дата</th><th>Статус</th><th>Город</th></tr></thead>
+              <tbody id="tb-orders"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PAGE: CLIENTS ── -->
+      <div id="pg-clients" style="display:none">
+        <div class="kpi-row">
+          <div class="kpi" style="--kpi-color:var(--cyan)"><div class="kpi-label">ВСЕГО КЛИЕНТОВ</div><div class="kpi-value">9 412</div><div class="kpi-delta delta-up">▲ 9.7% г/г</div></div>
+          <div class="kpi" style="--kpi-color:var(--green)"><div class="kpi-label">НОВЫХ В 2024</div><div class="kpi-value">3 841</div><div class="kpi-delta">40.8%</div></div>
+          <div class="kpi" style="--kpi-color:var(--amber)"><div class="kpi-label">ПОВТОРНЫЕ</div><div class="kpi-value">5 571</div><div class="kpi-delta delta-up">▲ retention</div></div>
+          <div class="kpi" style="--kpi-color:var(--purple)"><div class="kpi-label">NPS ИНДЕКС</div><div class="kpi-value">62</div><div class="kpi-delta delta-up">▲ хороший</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Новые клиенты по месяцам</div></div></div>
+            <div class="chart-wrap"><canvas id="ch-newclients"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Города присутствия</div><div class="card-sub">Топ-6 по заказам</div></div></div>
+            <div class="chart-wrap"><canvas id="ch-cities"></canvas></div>
+          </div>
+        </div>
+        <div class="card grid-full">
+          <div class="card-head"><div><div class="card-title">База клиентов</div></div></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Имя</th><th>Email</th><th>Город</th><th>Заказов</th><th>LTV (₸)</th><th>Сегмент</th><th>Регистрация</th></tr></thead>
+              <tbody id="tb-clients"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main><!-- /main -->
+</div><!-- /app-wrap -->
+</div><!-- /page-app -->
+
+<!-- MODAL LESSON -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeLesson()">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div class="modal-head-info">
+        <div class="modal-module-num" id="modal-num">Модуль 01</div>
+        <div class="modal-title" id="modal-title">...</div>
+      </div>
+      <button class="modal-close" onclick="closeLesson()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-modal btn-modal-sec" onclick="closeLesson()">Закрыть</button>
+      <button class="btn-modal btn-modal-pri" onclick="goToDashboard();closeLesson()">Открыть Dashboard ⚡</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFY -->
+<div class="notify" id="notify"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════════
+function goToDashboard(){
+  document.getElementById('page-landing').style.display='none';
+  document.getElementById('page-app').style.display='flex';
+  initDashboard();
+}
+function goToLanding(){
+  document.getElementById('page-app').style.display='none';
+  document.getElementById('page-landing').style.display='block';
+}
+function showNotify(msg){
+  const n=document.getElementById('notify');
+  n.textContent=msg; n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'),2800);
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD PAGES
+// ══════════════════════════════════════════════
+const pages=['overview','cart','ltv','cats','orders','clients'];
+let chartsInit={};
+
+function setPage(name,el){
+  pages.forEach(p=>{
+    const pg=document.getElementById('pg-'+p);
+    if(pg) pg.style.display=p===name?'block':'none';
+  });
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const titles={
+    overview:'Обзор <span>— общая статистика</span>',
+    cart:'Брошенные корзины <span>— abandonment analysis</span>',
+    ltv:'LTV клиентов <span>— lifetime value & RFM</span>',
+    cats:'Категории товаров <span>— ABC-анализ</span>',
+    orders:'Заказы <span>— история транзакций</span>',
+    clients:'Клиенты <span>— база пользователей</span>',
+  };
+  document.getElementById('topbar-title').innerHTML=titles[name]||name;
+  if(!chartsInit[name]){chartsInit[name]=true; initPageCharts(name);}
+}
+
+function updatePeriod(val){
+  const mults={year:1,q4:1.12,q3:.88,q2:.74};
+  const m=mults[val]||1;
+  document.getElementById('kpi-rev').textContent='₸'+(184.2*m).toFixed(1)+'М';
+  document.getElementById('kpi-ord').textContent=Math.round(24830*m).toLocaleString('ru');
+  document.getElementById('kpi-cli').textContent=Math.round(9412*m).toLocaleString('ru');
+  document.getElementById('kpi-avg').textContent='₸'+Math.round(7410*m).toLocaleString('ru');
+  showNotify('Данные обновлены: '+document.querySelector('#period-filter option:checked').textContent);
+}
+
+// ══════════════════════════════════════════════
+//  CHART HELPERS
+// ══════════════════════════════════════════════
+const C={
+  accent:'rgb(255,77,46)',accentA:'rgba(255,77,46,0.15)',
+  cyan:'rgb(0,200,200)',cyanA:'rgba(0,200,200,0.15)',
+  green:'rgb(0,214,143)',greenA:'rgba(0,214,143,0.15)',
+  amber:'rgb(240,165,0)',amberA:'rgba(240,165,0,0.15)',
+  red:'rgb(255,64,96)',redA:'rgba(255,64,96,0.15)',
+  purple:'rgb(123,95,252)',purpleA:'rgba(123,95,252,0.15)',
+  text:'rgba(180,185,200,0.9)',grid:'rgba(255,255,255,0.06)',
+};
+const defOpts=(extra={})=>({
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{labels:{color:C.text,font:{size:11},boxWidth:10,padding:12}},tooltip:{backgroundColor:'#1A1E2B',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#DDE2EE',bodyColor:'rgba(180,185,200,.9)',padding:10}},
+  scales:{x:{ticks:{color:C.text,font:{size:10}},grid:{color:C.grid}},y:{ticks:{color:C.text,font:{size:10}},grid:{color:C.grid}}},
+  ...extra
+});
+function mk(id,type,data,opts={}){
+  const ctx=document.getElementById(id);
+  if(!ctx||ctx._chart)return;
+  ctx._chart=new Chart(ctx,{type,data,options:defOpts(opts)});
+}
+
+// ══════════════════════════════════════════════
+//  INIT CHARTS PER PAGE
+// ══════════════════════════════════════════════
+const months=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+
+function initDashboard(){if(!chartsInit.overview){chartsInit.overview=true;initPageCharts('overview');}}
+
+function initPageCharts(name){
+  if(name==='overview'){
+    const rev=[8.2,9.1,11.4,13.2,14.8,16.1,17.4,18.9,21.2,19.4,17.8,16.7];
+    mk('ch-revenue','bar',{
+      labels:months,
+      datasets:[{label:'Выручка ₸М',data:rev,backgroundColor:C.accentA,borderColor:C.accent,borderWidth:2,borderRadius:4}]
+    });
+    mk('ch-orders','line',{
+      labels:months,
+      datasets:[
+        {label:'Заказы',data:[1640,1820,2100,2380,2700,2840,3010,3200,3480,2940,2640,2080],borderColor:C.cyan,backgroundColor:C.cyanA,fill:true,tension:.4,pointRadius:3},
+        {label:'Возвраты',data:[82,91,105,119,135,142,150,160,174,147,132,104],borderColor:C.red,backgroundColor:C.redA,fill:true,tension:.4,pointRadius:3}
+      ]
+    });
+  }
+  if(name==='cart'){
+    mk('ch-abandon','bar',{
+      labels:['Смартфоны','Ноутбуки','ТВ/Аудио','Аксессуары','Мониторы','Планшеты'],
+      datasets:[{label:'Abandonment %',data:[58,72,81,44,68,76],backgroundColor:[C.accentA,C.cyanA,C.amberA,C.greenA,C.purpleA,C.redA],borderColor:[C.accent,C.cyan,C.amber,C.green,C.purple,C.red],borderWidth:2,borderRadius:5}]
+    },{scales:{x:{ticks:{color:C.text,font:{size:10}},grid:{color:C.grid}},y:{ticks:{color:C.text,font:{size:10},callback:v=>v+'%'},grid:{color:C.grid},max:100}}});
+    mk('ch-reasons','doughnut',{
+      labels:['Дорогая доставка','Обязательная регистрация','Слишком долго','Нашёл дешевле','Просто смотрел','Проблемы оплаты'],
+      datasets:[{data:[28,21,17,14,11,9],backgroundColor:[C.accent,C.amber,C.cyan,C.purple,C.green,C.red],borderWidth:0,hoverOffset:6}]
+    },{scales:{x:{display:false},y:{display:false}}});
+    const weeks=Array.from({length:52},(_,i)=>'W'+(i+1));
+    const trend=weeks.map((_,i)=>68+6*Math.sin(i/8)+Math.random()*4-2);
+    mk('ch-abandon-trend','line',{
+      labels:weeks,
+      datasets:[{label:'Abandonment %',data:trend,borderColor:C.accent,backgroundColor:C.accentA,fill:true,tension:.4,pointRadius:0}]
+    },{scales:{x:{ticks:{color:C.text,font:{size:9},maxTicksLimit:12},grid:{color:C.grid}},y:{ticks:{color:C.text,font:{size:10},callback:v=>v.toFixed(0)+'%'},grid:{color:C.grid},min:55,max:82}}});
+
+    // Table
+    const items=[
+      ['Samsung Galaxy S24','Смартфоны','189 990','4 820','2 050','57.5%','red'],
+      ['MacBook Air M3','Ноутбуки','549 000','2 140','594','72.2%','red'],
+      ['Sony WH-1000XM5','Аксессуары','89 990','3 610','2 166','40.1%','amber'],
+      ['LG OLED55C3','ТВ и аудио','629 000','980','186','81.0%','red'],
+      ['iPhone 15 Pro','Смартфоны','469 000','3 280','1 476','55.0%','amber'],
+      ['ASUS ROG Swift','Мониторы','249 000','1 240','434','65.0%','red'],
+      ['AirPods Pro 2','Аксессуары','109 000','2 890','1 965','32.0%','green'],
+      ['Xiaomi 14 Ultra','Смартфоны','289 000','2 100','1 134','46.0%','amber'],
+      ['Dell XPS 15','Ноутбуки','689 000','870','200','77.0%','red'],
+      ['iPad Pro 12.9','Планшеты','419 000','1 560','390','75.0%','red'],
+    ];
+    const tb=document.getElementById('tb-abandon');
+    if(tb) tb.innerHTML=items.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge-tbl badge-${r[6]}">${r[5]}</span></td><td><span class="badge-tbl badge-${r[6]==='green'?'green':r[6]==='amber'?'amber':'red'}">${r[6]==='green'?'Норма':r[6]==='amber'?'Следить':'Критично'}</span></td></tr>`).join('');
+  }
+  if(name==='ltv'){
+    mk('ch-rfm','doughnut',{
+      labels:['Champions','Loyal','At Risk','Hibernating','New'],
+      datasets:[{data:[847,2140,1920,4505,0],backgroundColor:[C.accent,C.cyan,C.amber,C.grid,'rgba(0,0,0,0)'],borderWidth:0,hoverOffset:6}]
+    },{scales:{x:{display:false},y:{display:false}}});
+    mk('ch-cohort','line',{
+      labels:['Мес 1','Мес 3','Мес 6','Мес 9','Мес 12','Мес 18','Мес 24'],
+      datasets:[
+        {label:'Янв 2023',data:[4200,9800,18400,26100,34800,45200,52800],borderColor:C.accent,backgroundColor:'transparent',tension:.4,pointRadius:3},
+        {label:'Апр 2023',data:[3900,8700,16200,22800,30400,38900,44100],borderColor:C.cyan,backgroundColor:'transparent',tension:.4,pointRadius:3},
+        {label:'Июл 2023',data:[4400,10200,19800,28400,36200,null,null],borderColor:C.green,backgroundColor:'transparent',tension:.4,pointRadius:3,spanGaps:false},
+        {label:'Окт 2023',data:[4100,9400,17600,null,null,null,null],borderColor:C.amber,backgroundColor:'transparent',tension:.4,pointRadius:3,spanGaps:false},
+      ]
+    });
+    // LTV table
+    const ltvData=[
+      ['C-0001','Амиров Д.К.','Champions','₸284 400',34,'12.12.2024','₸8 365'],
+      ['C-0002','Сейткали Б.','Champions','₸241 800',28,'08.01.2025','₸8 636'],
+      ['C-0003','Нуркасым А.','Loyal','₸198 200',22,'05.01.2025','₸9 009'],
+      ['C-0004','Жумабек Р.','Champions','₸187 600',26,'14.12.2024','₸7 215'],
+      ['C-0005','Берикова С.','Loyal','₸164 900',19,'19.11.2024','₸8 679'],
+      ['C-0006','Тлеубаев М.','At Risk','₸142 100',15,'03.08.2024','₸9 473'],
+      ['C-0007','Ахметова Г.','Loyal','₸138 400',18,'28.12.2024','₸7 689'],
+      ['C-0008','Касымов Н.','At Risk','₸121 700',12,'14.07.2024','₸10 142'],
+    ];
+    const tb=document.getElementById('tb-ltv');
+    const segColor={Champions:'red',Loyal:'cyan','At Risk':'amber',Hibernating:'purple'};
+    if(tb) tb.innerHTML=ltvData.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td><span class="badge-tbl badge-${segColor[r[2]]||'cyan'}">${r[2]}</span></td><td style="color:var(--green);font-weight:600">${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join('');
+  }
+  if(name==='cats'){
+    const cats=['Смартфоны','Ноутбуки','Аксессуары','ТВ/Аудио','Мониторы','Планшеты','Комп. техника','Фото/видео'];
+    const vals=[62.5,51.4,31.2,23.9,14.7,8.2,6.1,4.8];
+    mk('ch-cats-bar','bar',{
+      labels:cats,
+      datasets:[{label:'Выручка ₸М',data:vals,backgroundColor:[C.accentA,C.cyanA,C.greenA,C.amberA,C.purpleA,C.redA,'rgba(100,200,100,.15)','rgba(200,100,200,.15)'],borderColor:[C.accent,C.cyan,C.green,C.amber,C.purple,C.red,'rgb(100,200,100)','rgb(200,100,200)'],borderWidth:2,borderRadius:5}]
+    },{indexAxis:'y',scales:{x:{ticks:{color:C.text,font:{size:10}},grid:{color:C.grid}},y:{ticks:{color:C.text,font:{size:10}},grid:{color:C.grid}}}});
+    mk('ch-seasonal','line',{
+      labels:months,
+      datasets:[
+        {label:'Смартфоны',data:[4.1,4.4,5.2,4.8,5.6,5.1,5.8,6.2,6.8,5.9,5.4,7.2],borderColor:C.accent,backgroundColor:'transparent',tension:.4,pointRadius:2},
+        {label:'Ноутбуки',data:[3.8,3.4,4.2,4.8,5.4,4.1,3.8,4.9,5.2,4.6,4.1,5.1],borderColor:C.cyan,backgroundColor:'transparent',tension:.4,pointRadius:2},
+        {label:'ТВ/Аудио',data:[1.2,1.4,1.6,1.8,1.9,2.1,2.4,2.2,2.0,2.1,3.4,4.8],borderColor:C.amber,backgroundColor:'transparent',tension:.4,pointRadius:2},
+      ]
+    });
+    // ABC table
+    const abcData=[
+      ['Смартфоны','₸62 500 000','31.0%','31.0%','A','12 400','+31%'],
+      ['Ноутбуки','₸51 400 000','25.5%','56.5%','A','5 140','+8%'],
+      ['Аксессуары','₸31 200 000','15.5%','72.0%','A','28 400','+22%'],
+      ['ТВ и аудио','₸23 900 000','11.8%','83.8%','B','3 820','+5%'],
+      ['Мониторы','₸14 700 000','7.3%','91.1%','B','2 940','+14%'],
+      ['Планшеты','₸8 200 000','4.1%','95.2%','C','1 640','-18%'],
+      ['Комп. техника','₸6 100 000','3.0%','98.2%','C','1 220','+2%'],
+      ['Фото/видео','₸4 800 000','2.3%','100%','C','960','+7%'],
+    ];
+    const tb=document.getElementById('tb-abc');
+    const abcCol={A:'green',B:'amber',C:'red'};
+    if(tb) tb.innerHTML=abcData.map(r=>`<tr><td>${r[0]}</td><td style="color:var(--text)">${r[1]}</td><td>${r[2]}</td><td style="color:var(--muted)">${r[3]}</td><td><span class="badge-tbl badge-${abcCol[r[4]]}">${r[4]}</span></td><td>${r[5]}</td><td style="color:${r[6].startsWith('+')?'var(--green)':'var(--red)'};font-weight:600">${r[6]}</td></tr>`).join('');
+  }
+  if(name==='orders'){
+    const ordData=[
+      ['#28-4821','Амиров Д.К.','Смартфоны','₸189 990','15.01.2025','completed','Алматы'],
+      ['#28-4820','Сейткали Б.','Ноутбуки','₸549 000','15.01.2025','completed','Астана'],
+      ['#28-4819','Нуркасым А.','Аксессуары','₸18 400','14.01.2025','processing','Алматы'],
+      ['#28-4818','Жумабек Р.','ТВ/Аудио','₸629 000','14.01.2025','completed','Шымкент'],
+      ['#28-4817','Берикова С.','Смартфоны','₸469 000','13.01.2025','returned','Алматы'],
+      ['#28-4816','Тлеубаев М.','Мониторы','₸249 000','13.01.2025','completed','Астана'],
+      ['#28-4815','Ахметова Г.','Аксессуары','₸109 000','12.01.2025','completed','Алматы'],
+      ['#28-4814','Касымов Н.','Ноутбуки','₸689 000','12.01.2025','processing','Алматы'],
+      ['#28-4813','Мусаева Д.','Планшеты','₸419 000','11.01.2025','completed','Қарағанды'],
+      ['#28-4812','Оразов А.','Смартфоны','₸289 000','11.01.2025','completed','Астана'],
+    ];
+    const tb=document.getElementById('tb-orders');
+    const stMap={completed:['green','Выполнен'],processing:['amber','В обработке'],returned:['red','Возврат']};
+    if(tb) tb.innerHTML=ordData.map(r=>`<tr><td style="font-family:monospace;color:var(--accent)">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td style="color:var(--green);font-weight:600">${r[3]}</td><td>${r[4]}</td><td><span class="badge-tbl badge-${stMap[r[5]][0]}">${stMap[r[5]][1]}</span></td><td>${r[6]}</td></tr>`).join('');
+  }
+  if(name==='clients'){
+    mk('ch-newclients','bar',{
+      labels:months,
+      datasets:[{label:'Новые клиенты',data:[240,218,310,368,410,394,428,480,512,380,340,261],backgroundColor:C.cyanA,borderColor:C.cyan,borderWidth:2,borderRadius:4}]
+    });
+    mk('ch-cities','doughnut',{
+      labels:['Алматы','Астана','Шымкент','Қарағанды','Атырау','Другие'],
+      datasets:[{data:[42,28,11,8,5,6],backgroundColor:[C.accent,C.cyan,C.green,C.amber,C.purple,C.grid],borderWidth:0,hoverOffset:5}]
+    },{scales:{x:{display:false},y:{display:false}}});
+    const cliData=[
+      ['C-0001','Амиров Д.К.','amirov@mail.ru','Алматы',34,'₸284 400','Champions','12.03.2022'],
+      ['C-0002','Сейткали Б.','seitkali@gmail.com','Астана',28,'₸241 800','Champions','05.07.2022'],
+      ['C-0003','Нуркасым А.','nurkasym@mail.ru','Алматы',22,'₸198 200','Loyal','18.01.2023'],
+      ['C-0004','Жумабек Р.','zhumabek@yandex.ru','Шымкент',26,'₸187 600','Champions','22.11.2021'],
+      ['C-0005','Берикова С.','berikova@gmail.com','Алматы',19,'₸164 900','Loyal','07.04.2023'],
+      ['C-0006','Тлеубаев М.','tleubaev@mail.ru','Астана',15,'₸142 100','At Risk','30.08.2022'],
+      ['C-0007','Ахметова Г.','akhmetova@gmail.com','Алматы',18,'₸138 400','Loyal','14.06.2023'],
+      ['C-0008','Касымов Н.','kasymov@mail.ru','Қарағанды',12,'₸121 700','At Risk','02.02.2023'],
+    ];
+    const tb=document.getElementById('tb-clients');
+    const segCol={Champions:'red',Loyal:'cyan','At Risk':'amber',Hibernating:'purple'};
+    if(tb) tb.innerHTML=cliData.map(r=>`<tr><td style="font-family:monospace;font-size:.75rem;color:var(--muted)">${r[0]}</td><td>${r[1]}</td><td style="color:var(--muted);font-size:.78rem">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td style="color:var(--green);font-weight:600">${r[5]}</td><td><span class="badge-tbl badge-${segCol[r[6]]||'cyan'}">${r[6]}</span></td><td style="color:var(--muted);font-size:.78rem">${r[7]}</td></tr>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  LESSONS
+// ══════════════════════════════════════════════
+const lessons={
+  1:{
+    num:'Модуль 01',
+    title:'Настройка окружения и данные',
+    body:`
+<h3>🎯 Цель модуля</h3>
+<p>Создать рабочую среду: Python-окружение, подключение к PostgreSQL, загрузка датасета интернет-магазина и первичный осмотр данных (EDA).</p>
+
+<h3>📁 Что создаём</h3>
+<div class="step-box"><div class="step-n">1</div><div class="step-t"><strong>Создай папку проекта</strong><br>Открой терминал (CMD на Windows, Terminal на Mac) и выполни:<br><br><code>mkdir shop-analytics && cd shop-analytics</code></div></div>
+<div class="step-box"><div class="step-n">2</div><div class="step-t"><strong>Создай виртуальное окружение</strong><br>Это изолированная среда для зависимостей проекта:<br><br><code>python -m venv venv<br>venv\\Scripts\\activate &nbsp;&nbsp;&nbsp;# Windows<br>source venv/bin/activate &nbsp;# Mac/Linux</code></div></div>
+<div class="step-box"><div class="step-n">3</div><div class="step-t"><strong>Установи зависимости</strong><br>Создай файл <strong>requirements.txt</strong> и вставь туда список пакетов, затем выполни install.</div></div>
+
+<h3>📦 requirements.txt</h3>
+<div class="code-block"><span class="cm"># Основные пакеты</span>
+pandas==2.2.0
+numpy==1.26.3
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.25
+plotly==5.18.0
+dash==2.15.0
+scikit-learn==1.4.0
+jupyter==1.0.0</div>
+
+<div class="code-block"><span class="kw">pip</span> install -r requirements.txt</div>
+
+<h3>🗃️ Структура базы данных</h3>
+<div class="code-block"><span class="cm">-- Таблица клиентов</span>
+<span class="kw">CREATE TABLE</span> customers (
+  id <span class="fn">SERIAL PRIMARY KEY</span>,
+  name <span class="fn">VARCHAR</span>(<span class="num">100</span>),
+  email <span class="fn">VARCHAR</span>(<span class="num">120</span>),
+  city <span class="fn">VARCHAR</span>(<span class="num">60</span>),
+  registered_at <span class="fn">DATE</span>
+);
+
+<span class="cm">-- Таблица заказов</span>
+<span class="kw">CREATE TABLE</span> orders (
+  id <span class="fn">SERIAL PRIMARY KEY</span>,
+  customer_id <span class="fn">INT REFERENCES</span> customers(id),
+  category <span class="fn">VARCHAR</span>(<span class="num">80</span>),
+  amount <span class="fn">NUMERIC</span>(<span class="num">12,2</span>),
+  status <span class="fn">VARCHAR</span>(<span class="num">20</span>),
+  created_at <span class="fn">TIMESTAMP</span>
+);
+
+<span class="cm">-- Таблица событий корзины</span>
+<span class="kw">CREATE TABLE</span> cart_events (
+  id <span class="fn">SERIAL PRIMARY KEY</span>,
+  customer_id <span class="fn">INT</span>,
+  product_id <span class="fn">INT</span>,
+  event_type <span class="fn">VARCHAR</span>(<span class="num">30</span>), <span class="cm">-- view/add/checkout/purchase</span>
+  created_at <span class="fn">TIMESTAMP</span>
+);</div>
+
+<h3>🐍 Подключение Python → PostgreSQL</h3>
+<div class="code-block"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> sqlalchemy <span class="kw">import</span> create_engine
+
+<span class="cm"># Строка подключения</span>
+engine = create_engine(
+  <span class="str">"postgresql://user:password@localhost:5432/shopdb"</span>
+)
+
+<span class="cm"># Загрузка данных</span>
+df_orders = pd.read_sql(<span class="str">"SELECT * FROM orders"</span>, engine)
+df_customers = pd.read_sql(<span class="str">"SELECT * FROM customers"</span>, engine)
+
+<span class="fn">print</span>(df_orders.shape)  <span class="cm"># (24830, 6)</span>
+<span class="fn">print</span>(df_orders.dtypes)</div>
+
+<div class="info-box"><strong>💡 Совет новичку:</strong> если нет PostgreSQL, замени SQLAlchemy на CSV-файлы через <code>pd.read_csv('orders.csv')</code>. Результат тот же, PostgreSQL можно добавить позже.</div>
+`
+  },
+  2:{
+    num:'Модуль 02',
+    title:'Анализ брошенных корзин',
+    body:`
+<h3>🎯 Цель модуля</h3>
+<p>Построить воронку от просмотра до покупки, посчитать Abandonment Rate по категориям и сегментировать пользователей, которые бросили корзину.</p>
+
+<h3>📊 Что такое Abandonment Rate?</h3>
+<p>Abandonment Rate = (Корзины − Покупки) / Корзины × 100%. Среднее по e-commerce: 68–70%. Наша цель: снизить до 58%.</p>
+
+<div class="vis-preview">
+  <div style="font-size:.72rem;color:var(--muted);margin-bottom:.6rem">Воронка продаж (пример)</div>
+  <div class="vis-mini-bars">
+    <div class="vis-bar" style="height:100%;background:var(--cyan);opacity:.7"></div>
+    <div class="vis-bar" style="height:72%;background:var(--accent);opacity:.8"></div>
+    <div class="vis-bar" style="height:38%;background:var(--amber);opacity:.8"></div>
+    <div class="vis-bar" style="height:18%;background:var(--purple);opacity:.8"></div>
+    <div class="vis-bar" style="height:12%;background:var(--green);opacity:.9"></div>
+  </div>
+  <div class="vis-labels"><div class="vis-label">Визит</div><div class="vis-label">Товар</div><div class="vis-label">Корзина</div><div class="vis-label">Оформление</div><div class="vis-label">Оплата</div></div>
+</div>
+
+<h3>🗃️ SQL-запрос: воронка</h3>
+<div class="code-block"><span class="kw">WITH</span> funnel <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    event_type,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> customer_id) <span class="kw">AS</span> users
+  <span class="kw">FROM</span> cart_events
+  <span class="kw">WHERE</span> created_at >= <span class="str">'2024-01-01'</span>
+  <span class="kw">GROUP BY</span> event_type
+)
+<span class="kw">SELECT</span>
+  event_type,
+  users,
+  <span class="fn">ROUND</span>(users * <span class="num">100.0</span> /
+    <span class="fn">MAX</span>(users) <span class="kw">OVER</span> (), <span class="num">1</span>
+  ) <span class="kw">AS</span> pct
+<span class="kw">FROM</span> funnel
+<span class="kw">ORDER BY</span> users <span class="kw">DESC</span>;</div>
+
+<h3>🐍 Python: считаем Abandonment Rate</h3>
+<div class="code-block"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># Загружаем события</span>
+events = pd.read_sql(<span class="str">"SELECT * FROM cart_events"</span>, engine)
+
+<span class="cm"># Считаем по каждому пользователю</span>
+added = events[events[<span class="str">'event_type'</span>]==<span class="str">'add'</span>][<span class="str">'customer_id'</span>].<span class="fn">nunique</span>()
+bought = events[events[<span class="str">'event_type'</span>]==<span class="str">'purchase'</span>][<span class="str">'customer_id'</span>].<span class="fn">nunique</span>()
+
+abandon_rate = (added - bought) / added * <span class="num">100</span>
+<span class="fn">print</span>(<span class="str">f"Abandonment Rate: {abandon_rate:.1f}%"</span>)
+<span class="cm"># → Abandonment Rate: 68.3%</span></div>
+
+<h3>📈 Plotly: строим воронку</h3>
+<div class="code-block"><span class="kw">import</span> plotly.graph_objects <span class="kw">as</span> go
+
+stages = [<span class="str">'Визит'</span>, <span class="str">'Просмотр'</span>, <span class="str">'Корзина'</span>, <span class="str">'Оформление'</span>, <span class="str">'Оплата'</span>]
+values = [<span class="num">248300</span>, <span class="num">178700</span>, <span class="num">94300</span>, <span class="num">44700</span>, <span class="num">29800</span>]
+
+fig = go.Figure(go.Funnel(
+  y=stages, x=values,
+  textinfo=<span class="str">"value+percent initial"</span>,
+  marker_color=[<span class="str">'#00C8C8'</span>,<span class="str">'#FF4D2E'</span>,<span class="str">'#F0A500'</span>,<span class="str">'#7B5FFC'</span>,<span class="str">'#00D68F'</span>]
+))
+fig.update_layout(title=<span class="str">'Воронка продаж 2024'</span>)
+fig.show()</div>
+
+<div class="info-box"><strong>💡 Что делать с брошенными корзинами?</strong> Настройте email-рассылку через 1 час после abandonment. Конверсия таких писем — 14–20%. Это самый быстрый ROI в e-commerce.</div>
+`
+  },
+  3:{
+    num:'Модуль 03',
+    title:'LTV клиентов — Lifetime Value',
+    body:`
+<h3>🎯 Цель модуля</h3>
+<p>Рассчитать Lifetime Value каждого клиента, сделать RFM-сегментацию и кластеризацию K-Means. Найти "Champions" — клиентов, на которых держится бизнес.</p>
+
+<h3>💡 Что такое LTV?</h3>
+<p>LTV (Lifetime Value) — суммарный доход от одного клиента за всё время. Формула: <strong>LTV = Средний чек × Частота покупок × Срок жизни клиента</strong></p>
+
+<h3>🗃️ SQL: считаем базовый LTV</h3>
+<div class="code-block"><span class="kw">SELECT</span>
+  customer_id,
+  <span class="fn">SUM</span>(amount) <span class="kw">AS</span> ltv,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> orders_count,
+  <span class="fn">AVG</span>(amount) <span class="kw">AS</span> avg_check,
+  <span class="fn">MAX</span>(created_at) <span class="kw">AS</span> last_order,
+  <span class="fn">MIN</span>(created_at) <span class="kw">AS</span> first_order,
+  <span class="fn">DATE_PART</span>(<span class="str">'day'</span>,
+    <span class="fn">MAX</span>(created_at) - <span class="fn">MIN</span>(created_at)
+  ) <span class="kw">AS</span> lifetime_days
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status = <span class="str">'completed'</span>
+<span class="kw">GROUP BY</span> customer_id
+<span class="kw">ORDER BY</span> ltv <span class="kw">DESC</span>;</div>
+
+<h3>🔢 RFM-анализ в Python</h3>
+<div class="code-block"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+
+now = datetime(<span class="num">2025</span>, <span class="num">1</span>, <span class="num">15</span>)
+
+rfm = df_orders.<span class="fn">groupby</span>(<span class="str">'customer_id'</span>).<span class="fn">agg</span>(
+  Recency=(<span class="str">'created_at'</span>, <span class="kw">lambda</span> x: (now - x.<span class="fn">max</span>()).days),
+  Frequency=(<span class="str">'id'</span>, <span class="str">'count'</span>),
+  Monetary=(<span class="str">'amount'</span>, <span class="str">'sum'</span>)
+).<span class="fn">reset_index</span>()
+
+<span class="cm"># Присваиваем оценки 1-5</span>
+rfm[<span class="str">'R'</span>] = pd.<span class="fn">qcut</span>(rfm[<span class="str">'Recency'</span>], <span class="num">5</span>, labels=[<span class="num">5</span>,<span class="num">4</span>,<span class="num">3</span>,<span class="num">2</span>,<span class="num">1</span>])
+rfm[<span class="str">'F'</span>] = pd.<span class="fn">qcut</span>(rfm[<span class="str">'Frequency'</span>], <span class="num">5</span>, labels=[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>])
+rfm[<span class="str">'M'</span>] = pd.<span class="fn">qcut</span>(rfm[<span class="str">'Monetary'</span>], <span class="num">5</span>, labels=[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>])
+rfm[<span class="str">'RFM_Score'</span>] = rfm[<span class="str">'R'</span>].<span class="fn">astype</span>(<span class="fn">str</span>) + rfm[<span class="str">'F'</span>].<span class="fn">astype</span>(<span class="fn">str</span>)
+
+<span class="fn">print</span>(rfm.<span class="fn">head</span>())</div>
+
+<h3>🤖 K-Means кластеризация</h3>
+<div class="code-block"><span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler
+<span class="kw">from</span> sklearn.cluster <span class="kw">import</span> KMeans
+
+features = rfm[[<span class="str">'Recency'</span>, <span class="str">'Frequency'</span>, <span class="str">'Monetary'</span>]]
+scaler = StandardScaler()
+X = scaler.<span class="fn">fit_transform</span>(features)
+
+kmeans = KMeans(n_clusters=<span class="num">4</span>, random_state=<span class="num">42</span>)
+rfm[<span class="str">'Cluster'</span>] = kmeans.<span class="fn">fit_predict</span>(X)
+
+<span class="cm"># Смотрим средние по кластерам</span>
+<span class="fn">print</span>(rfm.<span class="fn">groupby</span>(<span class="str">'Cluster'</span>)[
+  [<span class="str">'Recency'</span>, <span class="str">'Frequency'</span>, <span class="str">'Monetary'</span>]
+].<span class="fn">mean</span>().<span class="fn">round</span>(<span class="num">0</span>))</div>
+
+<div class="info-box"><strong>💡 Практика:</strong> Champions (847 клиентов) приносят ~35% выручки. Вложи бюджет в retention этого сегмента — ROI будет выше, чем привлечение новых клиентов.</div>
+`
+  },
+  4:{
+    num:'Модуль 04',
+    title:'Популярные категории товаров',
+    body:`
+<h3>🎯 Цель модуля</h3>
+<p>Провести ABC-анализ ассортимента, изучить сезонность продаж и построить рекомендательный движок на основе co-purchase матрицы.</p>
+
+<h3>📊 ABC-анализ: что это?</h3>
+<p>ABC разбивает ассортимент на три группы: <strong>A</strong> — 80% выручки, <strong>B</strong> — 15%, <strong>C</strong> — 5%. Фокус маркетинга и запасов — на группе A.</p>
+
+<h3>🐍 Python: ABC-анализ</h3>
+<div class="code-block"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+cat_revenue = df_orders.<span class="fn">groupby</span>(<span class="str">'category'</span>)[<span class="str">'amount'</span>].<span class="fn">sum</span>()\
+  .<span class="fn">sort_values</span>(ascending=<span class="kw">False</span>)\
+  .<span class="fn">reset_index</span>()
+
+total = cat_revenue[<span class="str">'amount'</span>].<span class="fn">sum</span>()
+cat_revenue[<span class="str">'share_pct'</span>] = cat_revenue[<span class="str">'amount'</span>] / total * <span class="num">100</span>
+cat_revenue[<span class="str">'cumulative_pct'</span>] = cat_revenue[<span class="str">'share_pct'</span>].<span class="fn">cumsum</span>()
+
+<span class="kw">def</span> <span class="fn">abc_group</span>(cum_pct):
+  <span class="kw">if</span> cum_pct <= <span class="num">80</span>: <span class="kw">return</span> <span class="str">'A'</span>
+  <span class="kw">elif</span> cum_pct <= <span class="num">95</span>: <span class="kw">return</span> <span class="str">'B'</span>
+  <span class="kw">else</span>: <span class="kw">return</span> <span class="str">'C'</span>
+
+cat_revenue[<span class="str">'ABC'</span>] = cat_revenue[<span class="str">'cumulative_pct'</span>].<span class="fn">apply</span>(abc_group)
+<span class="fn">print</span>(cat_revenue)</div>
+
+<h3>📅 Сезонность: тепловая карта</h3>
+<div class="code-block"><span class="kw">import</span> plotly.express <span class="kw">as</span> px
+
+seasonal = df_orders.<span class="fn">copy</span>()
+seasonal[<span class="str">'month'</span>] = seasonal[<span class="str">'created_at'</span>].<span class="fn">dt</span>.<span class="fn">month</span>
+seasonal[<span class="str">'month_name'</span>] = seasonal[<span class="str">'created_at'</span>].<span class="fn">dt</span>.<span class="fn">strftime</span>(<span class="str">'%b'</span>)
+
+pivot = seasonal.<span class="fn">pivot_table</span>(
+  values=<span class="str">'amount'</span>, index=<span class="str">'category'</span>,
+  columns=<span class="str">'month_name'</span>, aggfunc=<span class="str">'sum'</span>
+)
+
+fig = px.<span class="fn">imshow</span>(pivot, color_continuous_scale=<span class="str">'Reds'</span>,
+  title=<span class="str">'Сезонность по категориям'</span>)
+fig.<span class="fn">show</span>()</div>
+
+<h3>🔗 Co-purchase: что покупают вместе?</h3>
+<div class="code-block"><span class="kw">from</span> mlxtend.frequent_patterns <span class="kw">import</span> apriori, association_rules
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># Basket matrix: заказ × товар</span>
+basket = df_orders.<span class="fn">groupby</span>([<span class="str">'order_id'</span>, <span class="str">'category'</span>])[<span class="str">'amount'</span>]\
+  .<span class="fn">sum</span>().<span class="fn">unstack</span>().<span class="fn">fillna</span>(<span class="num">0</span>)
+basket = (basket > <span class="num">0</span>).<span class="fn">astype</span>(<span class="fn">int</span>)
+
+frequent = <span class="fn">apriori</span>(basket, min_support=<span class="num">0.05</span>, use_colnames=<span class="kw">True</span>)
+rules = <span class="fn">association_rules</span>(frequent, metric=<span class="str">'lift'</span>, min_threshold=<span class="num">1.2</span>)
+<span class="fn">print</span>(rules.<span class="fn">sort_values</span>(<span class="str">'lift'</span>, ascending=<span class="kw">False</span>).<span class="fn">head</span>(<span class="num">5</span>))</div>
+
+<div class="info-box"><strong>💡 Результат:</strong> Смартфоны + Аксессуары имеют lift=2.8 — покупатель смартфона в 2.8 раза чаще берёт аксессуары. Используй для блока "Вам также понравится".</div>
+`
+  },
+  5:{
+    num:'Модуль 05',
+    title:'Dash-дашборд: сборка',
+    body:`
+<h3>🎯 Цель модуля</h3>
+<p>Собрать интерактивный дашборд на Plotly Dash: все три блока аналитики на одном экране, фильтры по периоду и категории, автообновление данных.</p>
+
+<h3>📁 Структура файлов</h3>
+<div class="code-block"><span class="file-folder">shop-analytics/</span>
+├── <span class="file-name">app.py</span>           <span class="file-comment"># главный файл Dash</span>
+├── <span class="file-folder">pages/</span>
+│   ├── <span class="file-name">overview.py</span>  <span class="file-comment"># страница обзора</span>
+│   ├── <span class="file-name">cart.py</span>      <span class="file-comment"># анализ корзин</span>
+│   └── <span class="file-name">ltv.py</span>       <span class="file-comment"># LTV клиентов</span>
+├── <span class="file-folder">data/</span>
+│   └── <span class="file-name">queries.py</span>   <span class="file-comment"># SQL-запросы</span>
+└── <span class="file-name">requirements.txt</span></div>
+
+<h3>🐍 app.py — основной файл</h3>
+<div class="code-block"><span class="kw">import</span> dash
+<span class="kw">from</span> dash <span class="kw">import</span> dcc, html, Input, Output
+<span class="kw">import</span> plotly.express <span class="kw">as</span> px
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+app = dash.<span class="fn">Dash</span>(__name__, suppress_callback_exceptions=<span class="kw">True</span>)
+
+app.layout = html.<span class="fn">Div</span>([
+  <span class="cm"># Фильтр периода</span>
+  dcc.<span class="fn">Dropdown</span>(
+    id=<span class="str">'period-filter'</span>,
+    options=[
+      {<span class="str">'label'</span>: <span class="str">'2024'</span>, <span class="str">'value'</span>: <span class="str">'2024'</span>},
+      {<span class="str">'label'</span>: <span class="str">'Q4 2024'</span>, <span class="str">'value'</span>: <span class="str">'Q4'</span>},
+    ],
+    value=<span class="str">'2024'</span>
+  ),
+  <span class="cm"># Графики</span>
+  dcc.<span class="fn">Graph</span>(id=<span class="str">'revenue-chart'</span>),
+  dcc.<span class="fn">Graph</span>(id=<span class="str">'funnel-chart'</span>),
+  dcc.<span class="fn">Graph</span>(id=<span class="str">'ltv-chart'</span>),
+])
+
+<span class="cm"># Callback: обновление графиков</span>
+@app.callback(
+  Output(<span class="str">'revenue-chart'</span>, <span class="str">'figure'</span>),
+  Input(<span class="str">'period-filter'</span>, <span class="str">'value'</span>)
+)
+<span class="kw">def</span> <span class="fn">update_revenue</span>(period):
+  df = <span class="fn">get_revenue_data</span>(period)  <span class="cm"># твоя функция</span>
+  <span class="kw">return</span> px.<span class="fn">bar</span>(df, x=<span class="str">'month'</span>, y=<span class="str">'revenue'</span>)
+
+<span class="kw">if</span> __name__ == <span class="str">'__main__'</span>:
+  app.<span class="fn">run</span>(debug=<span class="kw">True</span>)</div>
+
+<div class="info-box"><strong>💡 Запуск:</strong> <code>python app.py</code> → открой <strong>http://localhost:8050</strong> в браузере. Это и есть твой живой дашборд!</div>
+
+<h3>▶️ Запуск</h3>
+<div class="step-box"><div class="step-n">1</div><div class="step-t"><strong>Активируй venv</strong>: <code>source venv/bin/activate</code></div></div>
+<div class="step-box"><div class="step-n">2</div><div class="step-t"><strong>Запусти:</strong> <code>python app.py</code></div></div>
+<div class="step-box"><div class="step-n">3</div><div class="step-t"><strong>Открой браузер:</strong> <code>http://localhost:8050</code></div></div>
+`
+  },
+  6:{
+    num:'Модуль 06',
+    title:'Деплой проекта',
+    body:`
+<h3>🎯 Цель модуля</h3>
+<p>Опубликовать дашборд в интернет: настройка Gunicorn, деплой на Render.com (бесплатно), настройка переменных окружения и HTTPS.</p>
+
+<h3>📁 Файлы для деплоя</h3>
+<div class="step-box"><div class="step-n">1</div><div class="step-t"><strong>Создай Procfile</strong> (без расширения) в корне проекта:<br><br><code>web: gunicorn app:server</code></div></div>
+<div class="step-box"><div class="step-n">2</div><div class="step-t"><strong>Добавь в app.py строку:</strong><br><code>server = app.server</code> — это Flask-сервер внутри Dash</div></div>
+<div class="step-box"><div class="step-n">3</div><div class="step-t"><strong>Обнови requirements.txt:</strong> добавь <code>gunicorn==21.2.0</code></div></div>
+
+<h3>🔐 Переменные окружения</h3>
+<div class="code-block"><span class="cm"># .env файл (НЕ загружай в Git!)</span>
+DATABASE_URL=postgresql://user:pass@host:5432/shopdb
+SECRET_KEY=your-secret-key-here</div>
+
+<div class="code-block"><span class="cm"># В app.py читаем переменные</span>
+<span class="kw">import</span> os
+<span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv
+
+<span class="fn">load_dotenv</span>()
+DB_URL = os.<span class="fn">getenv</span>(<span class="str">'DATABASE_URL'</span>)</div>
+
+<h3>🚀 Деплой на Render.com (бесплатно)</h3>
+<div class="step-box"><div class="step-n">1</div><div class="step-t"><strong>Залей код на GitHub:</strong> создай репозиторий, <code>git push</code></div></div>
+<div class="step-box"><div class="step-n">2</div><div class="step-t"><strong>Зайди на render.com</strong> → New → Web Service → подключи GitHub репо</div></div>
+<div class="step-box"><div class="step-n">3</div><div class="step-t"><strong>Build Command:</strong> <code>pip install -r requirements.txt</code></div></div>
+<div class="step-box"><div class="step-n">4</div><div class="step-t"><strong>Start Command:</strong> <code>gunicorn app:server</code></div></div>
+<div class="step-box"><div class="step-n">5</div><div class="step-t"><strong>Добавь ENV переменные</strong> в разделе Environment на Render</div></div>
+<div class="step-box"><div class="step-n">6</div><div class="step-t"><strong>Deploy!</strong> Через 2–3 минуты получишь URL вида <code>your-app.onrender.com</code></div></div>
+
+<div class="info-box"><strong>✅ Готово!</strong> Твой дашборд живёт в интернете 24/7 с HTTPS. Бесплатный план Render.com: 750 часов/месяц — хватит для учебного проекта. Для продакшена используй платный план или Railway.app.</div>
+`
+  }
+};
+
+function openLesson(n){
+  const l=lessons[n]; if(!l)return;
+  document.getElementById('modal-num').textContent=l.num;
+  document.getElementById('modal-title').textContent=l.title;
+  document.getElementById('modal-body').innerHTML=l.body;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLesson(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLesson()});
+</script>
+</body>
+</html>
